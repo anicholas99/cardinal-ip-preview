@@ -4,7 +4,7 @@ Theme URI:    https://cardinal-ip.com
 Description:  Cardinal Intellectual Property — modern design skin (child of Astra, temporary pending the Flatsome/CGS decision). Shared brand system. Team CPT, hardening, footer/disclaimer + utility bar, and the IP-updates shortcode live in mu-plugins.
 Author:       Cardinal IP
 Template:     astra
-Version:      0.5.0
+Version:      0.8.7
 Text Domain:  cardinal-theme
 */
 
@@ -27,6 +27,7 @@ Text Domain:  cardinal-theme
   --cip-serif:      "Source Serif 4", Georgia, "Times New Roman", serif;
   --cip-sans:       "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --cip-maxw:       1160px;
+  --cip-header-maxw: 1360px;
   --cip-prose:      760px;
 }
 
@@ -41,6 +42,9 @@ body.cardinal-skin {
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
 }
+/* The Astra scroll-to-top chip is visually unrelated to the Cardinal chrome
+   and duplicates native browser/keyboard navigation on these short pages. */
+.cardinal-skin #ast-scroll-top { display: none !important; }
 .cardinal-skin h1, .cardinal-skin h2, .cardinal-skin h3,
 .cardinal-skin h4, .cardinal-skin .entry-title {
   font-family: var(--cip-serif);
@@ -80,7 +84,7 @@ body.cardinal-skin {
    links, and page content below all start/end on the same vertical line. */
 .cardinal-skin .site-header .ast-builder-grid-row {
   width: 100%; /* it shrink-wraps to content otherwise, defeating the cap */
-  max-width: var(--cip-maxw);
+  max-width: var(--cip-header-maxw);
   margin-left: auto; margin-right: auto;
   padding-left: 24px; padding-right: 24px;
 }
@@ -100,6 +104,7 @@ body.cardinal-skin {
 .cardinal-skin .cip-utility-bar nav {
   display: flex; justify-content: space-between; align-items: center;
   flex-wrap: wrap; gap: .25rem 1rem; padding: 0 24px;
+  max-width: var(--cip-header-maxw);
 }
 .cardinal-skin .cip-utility-bar .cip-util-left,
 .cardinal-skin .cip-utility-bar .cip-util-right {
@@ -131,49 +136,99 @@ body.cardinal-skin {
 /* Logo present → hide the redundant text title/tagline (logo carries the name) */
 .cardinal-skin .site-header .site-title,
 .cardinal-skin .site-header .site-description { display: none !important; }
-/* Sized to echo CGS's large header logo (theirs runs ~120px in a white header;
-   80px reads equivalent in our tighter dark bar) */
+/* Keep the mark compact where the service navigation needs the room, then
+   give it a modest brand-presence lift on wide desktop rails. */
 .cardinal-skin .custom-logo,
-.cardinal-skin .custom-logo-link img { max-height: 72px; width: auto; }
-.cardinal-skin .ast-site-identity { padding: .65rem 0; }
+.cardinal-skin .custom-logo-link img { max-height: 47px; width: auto; }
+.cardinal-skin .ast-site-identity { padding: .35rem 0; }
+@media (min-width: 1251px) {
+  .cardinal-skin .custom-logo,
+  .cardinal-skin .custom-logo-link img { max-height: 52px; }
+}
 
-/* Desktop nav (Astra's mobile breakpoint is 921px). Everything in this
+/* Desktop nav (Cardinal moves Astra's tablet breakpoint to 980px). Everything in this
    block assumes the horizontal one-row menu — scoped so it can't mangle
    the stacked mobile dropdown, which has its own section below. */
-@media (min-width: 922px) {
+@media (min-width: 981px) {
+/* Let the logo take only the space it needs, then give the service menu the
+   rest of the rail. Astra's default grid reserves an oversized logo column
+   and shrink-wraps the menu at the right, which creates a conspicuous dead
+   zone between the two. */
+.cardinal-skin .ast-primary-header-bar .ast-builder-grid-row {
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: clamp(1.5rem, 2vw, 2rem);
+}
+.cardinal-skin .site-header-primary-section-right {
+  min-width: 0;
+  width: 100%;
+}
+.cardinal-skin .site-header-primary-section-right .ast-builder-menu-1 {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+}
+.cardinal-skin .site-header-primary-section-right .ast-main-header-bar-alignment,
+.cardinal-skin .site-header-primary-section-right .main-header-bar-navigation,
+.cardinal-skin .site-header-primary-section-right .site-navigation,
+.cardinal-skin .site-header-primary-section-right .main-navigation {
+  min-width: 0;
+  width: 100%;
+}
 /* Keep the whole nav on one row: tighter links, no wrapping, vertically centered */
 .cardinal-skin .main-header-menu {
   align-items: center;
   flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: clamp(.15rem, .45vw, .55rem);
+  width: 100%;
 }
-.cardinal-skin .main-header-menu > .menu-item { display: flex; align-items: center; }
+.cardinal-skin .main-header-menu > .menu-item {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
 .cardinal-skin .main-header-menu .menu-link,
 .cardinal-skin .ast-builder-menu .menu-item > .menu-link,
 .cardinal-skin .ast-header-navigation-arrow {
   font-family: var(--cip-sans);
   font-weight: 600;
-  font-size: .8rem;
+  font-size: .7rem;
   text-transform: uppercase;
   color: #f1efec !important;
   letter-spacing: .02em;
   white-space: nowrap;
 }
 .cardinal-skin .main-header-menu > .menu-item > .menu-link {
-  padding: .55em .8em;
+  min-height: 50px;
+  padding: .55em .7em;
   /* Astra's customizer default is line-height: 80px, which inflates the
      header and strands the dropdown far below the menu labels */
-  line-height: 1.3;
+  line-height: 1.08;
+  text-align: center;
+}
+.cardinal-skin .main-header-menu > .menu-item:not(:first-child):not(.cip-cta) > .menu-link {
+  border-left: 1px solid rgba(255,255,255,.2);
+}
+.cardinal-skin .cip-nav-label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .08em;
+  text-align: left;
+}
+.cardinal-skin .cip-nav-label > span {
+  display: block;
 }
 /* Mid-width desktops: tighten further so the single row still fits */
-@media (max-width: 1250px) and (min-width: 922px) {
+@media (max-width: 1250px) and (min-width: 981px) {
   .cardinal-skin .main-header-menu .menu-link,
-  .cardinal-skin .ast-builder-menu .menu-item > .menu-link { font-size: .85rem; }
-  .cardinal-skin .main-header-menu > .menu-item > .menu-link { padding: .5em .45em; }
+  .cardinal-skin .ast-builder-menu .menu-item > .menu-link { font-size: .63rem; }
+  .cardinal-skin .main-header-menu > .menu-item > .menu-link { padding: .5em .48em; }
 }
-@media (max-width: 1020px) and (min-width: 922px) {
+@media (max-width: 1020px) and (min-width: 981px) {
   .cardinal-skin .main-header-menu .menu-link,
-  .cardinal-skin .ast-builder-menu .menu-item > .menu-link { font-size: .78rem; }
-  .cardinal-skin .main-header-menu > .menu-item > .menu-link { padding: .5em .3em; }
+  .cardinal-skin .ast-builder-menu .menu-item > .menu-link { font-size: .58rem; }
+  .cardinal-skin .main-header-menu > .menu-item > .menu-link { padding: .5em .28em; }
   .cardinal-skin .menu-item.cip-cta > .menu-link { padding: .45em .85em !important; margin-left: .25rem; }
 }
 .cardinal-skin .main-header-menu .menu-link:hover,
@@ -271,12 +326,12 @@ body.cardinal-skin {
 .cardinal-skin .ast-button-wrap .mobile-menu-toggle-icon .ast-mobile-svg { fill: #f1efec; }
 
 /* ------------------------------------------------------------
-   Mobile / narrow-window nav (≤921px, Astra's default breakpoint —
+   Mobile / narrow-window nav (≤980px, matching Cardinal's Astra filter —
    includes portrait desktop monitors and half-width windows).
    Astra stacks the menu in a dropdown under the header; give it a
    solid panel matching the dark header so the page can't show through.
    ------------------------------------------------------------ */
-@media (max-width: 921px) {
+@media (max-width: 980px) {
   /* The desktop menu is display:none down here, so it's safe to style
      .main-header-menu generically — this catches Astra's mobile menu in
      every wrapper it can appear in (builder-menu-mobile, header-content
@@ -307,6 +362,12 @@ body.cardinal-skin {
     background: transparent !important;
     padding: .85em 24px;
     border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .cardinal-skin .cip-nav-label {
+    display: inline;
+  }
+  .cardinal-skin .cip-nav-label > span {
+    display: inline;
   }
   .cardinal-skin .main-header-menu .menu-item:hover > .menu-link,
   .cardinal-skin .main-header-menu .menu-item > .menu-link:focus-visible {
@@ -456,8 +517,8 @@ body.cardinal-skin {
 .cip-hero--home {
   display: flex;
   align-items: stretch;
-  min-height: clamp(390px, 46vw, 500px);
-  padding: clamp(3.4rem, 6.5vw, 5.5rem) 1.25rem;
+  min-height: 300px;
+  padding: 2rem 1.25rem;
   text-align: left;
 }
 .cip-hero--home::before {
@@ -474,15 +535,15 @@ body.cardinal-skin {
 }
 .cip-hero--home h1 {
   max-width: 17ch;
-  margin: 0 0 .8rem;
-  font-size: clamp(2.45rem, 5.1vw, 4.05rem);
+  margin: 0 0 .65rem;
+  font-size: clamp(2.3rem, 3.8vw, 3rem);
 }
 .cip-hero--home p.cip-lede {
-  max-width: 48rem;
-  margin: 0 0 1.6rem;
+  max-width: 38rem;
+  margin: 0 0 1.25rem;
   color: #ece8df;
-  font-size: clamp(1.05rem, 1.55vw, 1.22rem);
-  line-height: 1.62;
+  font-size: clamp(1rem, 1.3vw, 1.08rem);
+  line-height: 1.5;
 }
 .cip-hero--home .cip-actions {
   justify-content: flex-start;
@@ -511,7 +572,9 @@ body.cardinal-skin {
 }
 .cip-home-credibility p {
   color: var(--cip-body);
-  margin: 0 0 1.25rem;
+  margin: 0 0 .9rem;
+  font-size: .9rem;
+  line-height: 1.58;
 }
 .cip-text-link {
   color: var(--cip-red);
@@ -529,11 +592,12 @@ body.cardinal-skin {
 .cip-home-credibility {
   background: var(--cip-paper);
   border-block: 1px solid var(--cip-line);
+  padding-block: clamp(2.75rem, 4vw, 3.5rem);
 }
 .cip-home-credibility-layout {
   display: grid;
-  grid-template-columns: minmax(0, .62fr) minmax(280px, .38fr);
-  gap: clamp(2rem, 6vw, 5rem);
+  grid-template-columns: minmax(0, .46fr) minmax(420px, .54fr);
+  gap: clamp(2rem, 5vw, 4rem);
   align-items: start;
 }
 .cip-home-credibility h2 {
@@ -543,25 +607,60 @@ body.cardinal-skin {
   max-width: 70ch;
 }
 .cip-home-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   margin: 0;
   border-top: 1px solid var(--cip-line);
 }
-.cip-home-facts div {
+.cip-home-facts .cip-fact {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: .85rem;
+  align-items: center;
   border-bottom: 1px solid var(--cip-line);
-  padding: 1rem 0;
+  padding: .8rem .7rem .8rem 0;
 }
-.cip-home-facts dt {
+.cip-home-facts .cip-fact:nth-child(even) {
+  padding-left: 1.1rem;
+}
+.cip-home-facts .cip-fact--wide {
+  grid-column: 1 / -1;
+}
+.cip-home-facts svg {
+  width: 48px;
+  height: 48px;
+  fill: none;
+  stroke: var(--cip-red);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.cip-home-facts .cip-credential-icon-image {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+.cip-home-facts .cip-credential-icon--usa { width: 50px; }
+.cip-home-facts .cip-credential-icon--team { stroke-width: 2.15; }
+.cip-home-facts .cip-credential-icon--uspto,
+.cip-home-facts .cip-credential-icon--scales,
+.cip-home-facts .cip-credential-icon--secure { stroke-width: 2.2; }
+.cip-home-facts strong {
+  display: block;
   color: var(--cip-ink);
   font-family: var(--cip-serif);
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-size: clamp(1.25rem, 1.7vw, 1.65rem);
   font-weight: 600;
   line-height: 1.1;
 }
-.cip-home-facts dd {
+.cip-home-facts small {
+  display: block;
   margin: .25rem 0 0;
   color: var(--cip-muted);
-  font-size: .96rem;
-  line-height: 1.5;
+  font-size: .78rem;
+  line-height: 1.35;
 }
 
 /* ============================================================
@@ -589,7 +688,7 @@ body.cardinal-skin {
 .cip-section-head h2 { margin: 0 0 .5rem; }
 .cip-section-head p { color: var(--cip-muted); margin: 0; }
 .cip-home-service-cards .cip-eyebrow {
-  margin-bottom: .75rem;
+  margin-bottom: .7rem;
   color: var(--cip-red);
   font-family: var(--cip-sans);
   font-size: .78rem;
@@ -599,8 +698,7 @@ body.cardinal-skin {
 }
 .cip-home-service-cards .cip-section-head {
   max-width: 72ch;
-  margin-left: 0;
-  margin-right: 0;
+  margin: 0 0 1.25rem;
   text-align: left;
 }
 .cardinal-skin .entry-content section.cip-home-service-cards .cip-section-head {
@@ -608,10 +706,34 @@ body.cardinal-skin {
 }
 .cip-home-service-cards .cip-section-head p {
   max-width: 66ch;
+  font-size: .92rem;
+  line-height: 1.55;
+}
+.cip-home-service-cards .cip-eyebrow--services {
+  margin: 1rem 0 0;
 }
 .cip-home-service-cards .cip-card {
   opacity: 1 !important;
   transform: none !important;
+  padding-top: .72rem;
+}
+.cip-home-service-cards {
+  padding-block: clamp(2.25rem, 3.5vw, 3rem);
+}
+.cip-home-service-cards .cip-grid {
+  gap: .75rem 1.25rem;
+}
+.cip-home-service-cards .cip-card h3 {
+  margin-bottom: .25rem;
+  font-size: 1.08rem;
+}
+.cip-home-service-cards .cip-card p {
+  font-size: .86rem;
+  line-height: 1.5;
+}
+.cip-home-service-cards .cip-card .cip-card-more {
+  margin-top: .55rem;
+  font-size: .82rem;
 }
 
 .cip-search-nav {
@@ -775,6 +897,7 @@ body.cardinal-skin {
 .cip-cta-strip .cip-btn:hover { background: var(--cip-ink); color:#fff; border-color: var(--cip-ink); }
 .cip-cta-strip--home {
   text-align: left;
+  padding-block: clamp(1.7rem, 3vw, 2.25rem);
 }
 .cip-cta-strip--home .cip-wrap {
   display: flex;
@@ -787,6 +910,19 @@ body.cardinal-skin {
 }
 .cip-cta-strip--home .cip-btn {
   flex: 0 0 auto;
+}
+.cip-btn--quote {
+  width: auto;
+  max-width: 100%;
+  padding-inline: 1.4rem !important;
+  text-align: center;
+  line-height: 1.18;
+  white-space: nowrap;
+}
+.cip-cta-strip--home .cip-wrap,
+.cip-cta-strip--home .cip-btn {
+  opacity: 1 !important;
+  transform: none !important;
 }
 
 /* ============================================================
@@ -1608,6 +1744,16 @@ body.cardinal-skin {
   }
 }
 @media (max-width: 640px) {
+  .cip-home-facts {
+    grid-template-columns: 1fr;
+  }
+  .cip-home-facts .cip-fact,
+  .cip-home-facts .cip-fact:nth-child(even) {
+    padding-left: 0;
+  }
+  .cip-home-facts .cip-fact--wide {
+    grid-column: auto;
+  }
   .cip-hero--home {
     min-height: auto;
     padding-block: 2.8rem 3.1rem;
@@ -1743,18 +1889,22 @@ body.cardinal-skin {
    --cip-maxw (see the .cip-wrap.cip-wrap specificity rule above), so the
    archive wraps must hold the same cap for /people/ to align. */
 .cip-team-archive .cip-wrap { max-width: var(--cip-maxw); margin-left: auto; margin-right: auto; }
-.cip-team-careers { max-width: 70ch; color: #b9b6b0; margin: .9rem 0 0; font-size: .98rem; }
-.cip-team-careers a { color: #fff; }
-/* Team group intros are directory headers: align them with the staff grid. */
-.cip-team-section-head { text-align: left; max-width: 78ch; margin: 0 0 2.2rem; }
-.cip-team-section-head h2 { margin: 0 0 .6rem; }
-.cip-team-section-head p { color: var(--cip-muted); margin: 0; }
-.cip-team-section--compact { padding-top: clamp(2rem, 4vw, 3.25rem); }
-/* doubled class to out-specify the .cardinal-skin h3 serif/ink heading rule */
-.cip-team-group-label.cip-team-group-label { font-family: var(--cip-sans); text-transform: uppercase; letter-spacing: .1em; font-size: .85rem; font-weight: 700; color: var(--cip-red); margin: 1.8rem 0 1rem; }
-.cip-team-section--compact .cip-team-group-label.cip-team-group-label { margin-top: 0; }
-.cip-team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.4rem; margin-bottom: 1.5rem; }
-.cip-team-grid--single { max-width: 360px; }
+.cip-team-archive .cip-team-hero { padding-block: clamp(2.25rem, 4vw, 3.2rem); }
+.cip-team-hero p.cip-lede { max-width: 64ch; font-size: clamp(1rem, 1.35vw, 1.12rem); }
+
+/* Team group intros share one editorial line: title left, useful context right. */
+.cip-team-section { padding-block: clamp(3rem, 5vw, 4.4rem); }
+.cip-team-section-head { display: grid; grid-template-columns: minmax(260px, .82fr) minmax(0, 1.18fr); gap: clamp(2rem, 6vw, 5rem); align-items: end; margin: 0 0 2rem; padding-bottom: 1.45rem; border-bottom: 1px solid var(--cip-line); text-align: left; }
+.cip-team-section-kicker { margin-bottom: .45rem; color: var(--cip-red); font-family: var(--cip-sans); font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.cip-team-section-head h2 { margin: 0; }
+.cip-team-section-head p { max-width: 66ch; margin: 0; color: var(--cip-muted); }
+.cip-team-subgroup + .cip-team-subgroup { margin-top: clamp(2.4rem, 4vw, 3.5rem); }
+/* Doubled class out-specifies the global serif h3 heading rule. */
+.cip-team-group-label.cip-team-group-label { margin: 0 0 1rem; color: var(--cip-red); font-family: var(--cip-sans); font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.cip-team-grid { display: grid; gap: clamp(1rem, 1.7vw, 1.4rem); margin: 0; }
+.cip-team-grid--patent-pm { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cip-team-grid--account { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cip-team-grid--single { grid-template-columns: 1fr; max-width: 760px; }
 .cip-team-card {
   border: 0; border-top: 1px solid var(--cip-line); border-radius: 0; overflow: visible; background: transparent;
   box-shadow: none; transition: border-color .18s ease;
@@ -1763,18 +1913,43 @@ body.cardinal-skin {
 .cip-team-card:hover { border-color: rgba(154,27,47,.55); }
 .cip-team-photo { display: block; background: #ececec; }
 .cip-team-photo img { width: 100%; aspect-ratio: 1/1; object-fit: cover; object-position: center top; display: block; margin: 0; }
-.cip-team-card-body { padding: 1.05rem 0 1.15rem; display: flex; flex-direction: column; gap: .25rem; flex: 1; }
-/* member names are h3 (h4 created an h2->h4 skip in the Account section) */
-.cip-team-card-body h3 { margin: 0; font-size: 1.15rem; }
-.cip-team-card-body h3 a { color: var(--cip-ink); text-decoration: none; }
-.cip-team-card-body h3 a:hover { color: var(--cip-red); }
-.cip-team-role { font-family: var(--cip-sans); font-size: .82rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--cip-red); margin: 0; }
-.cip-team-contact { font-family: var(--cip-sans); font-size: .88rem; margin: 0; overflow-wrap: anywhere; }
+.cip-team-photo:focus-visible { outline: 3px solid rgba(154,27,47,.35); outline-offset: 3px; }
+.cip-team-card-body { display: flex; flex: 1; flex-direction: column; gap: .23rem; padding: .95rem 0 1rem; }
+.cip-team-card-body h3,
+.cip-team-card-body h4 { margin: 0; font-size: 1.1rem; line-height: 1.25; }
+.cip-team-card-body h3 a,
+.cip-team-card-body h4 a { color: var(--cip-ink); text-decoration: none; }
+.cip-team-card-body h3 a:hover,
+.cip-team-card-body h4 a:hover { color: var(--cip-red); }
+.cip-team-role { margin: 0; color: var(--cip-red); font-family: var(--cip-sans); font-size: .73rem; font-weight: 700; letter-spacing: .055em; line-height: 1.4; text-transform: uppercase; }
+.cip-team-contact { display: flex; flex-wrap: wrap; gap: .2rem .4rem; margin: .35rem 0 0; font-family: var(--cip-sans); font-size: .8rem; overflow-wrap: anywhere; }
+.cip-team-contact span { color: #aaa59d; }
 .cip-team-contact a { color: var(--cip-muted); text-decoration: none; }
 .cip-team-contact a:hover { color: var(--cip-red); }
-.cip-team-bio-link { margin-top: auto; padding-top: .6rem; font-family: var(--cip-sans); font-size: .85rem; font-weight: 600; color: var(--cip-red); text-decoration: none; }
-.cip-team-grid--single .cip-team-bio-link { margin-top: .35rem; padding-top: 0; }
+.cip-team-bio-link { margin-top: auto; padding-top: .65rem; color: var(--cip-red); font-family: var(--cip-sans); font-size: .8rem; font-weight: 700; text-decoration: none; }
 .cip-team-bio-link:hover { text-decoration: underline; }
+
+/* A singleton is treated as a featured directory row, not an orphaned card. */
+.cip-team-card--featured { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+.cip-team-card--featured .cip-team-card-body { justify-content: center; padding: 1.25rem 0 1.25rem 1.5rem; }
+.cip-team-card--featured .cip-team-bio-link { margin-top: .35rem; padding-top: 0; }
+
+@media (max-width: 1080px) {
+  .cip-team-grid--patent-pm { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cip-team-grid--account { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .cip-team-section-head { grid-template-columns: 1fr; gap: .65rem; }
+  .cip-team-grid--patent-pm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .cip-team-archive .cip-team-hero { padding-block: 2rem; }
+  .cip-team-section { padding-block: 2.6rem; }
+  .cip-team-grid--patent-pm,
+  .cip-team-grid--account { grid-template-columns: 1fr; }
+  .cip-team-card--featured { display: flex; }
+  .cip-team-card--featured .cip-team-card-body { padding: .95rem 0 1rem; }
+}
 /* Single team member bio — single-team.php. Same band system as the archive;
    flatten Astra's container so the hero/CTA run edge-to-edge. */
 .cardinal-skin.single-team #content .ast-container { max-width: none; padding: 0; margin: 0; }
@@ -2033,7 +2208,7 @@ body.cardinal-skin {
 
 /* Main-nav hover: underline grows from center (replaces color-only snap).
    Desktop-only — the mobile dropdown rows use dividers instead. */
-@media (min-width: 922px) {
+@media (min-width: 981px) {
 .cardinal-skin .main-header-menu > .menu-item:not(.cip-cta) > .menu-link { position: relative; }
 .cardinal-skin .main-header-menu > .menu-item:not(.cip-cta) > .menu-link::after {
   content: ""; position: absolute; left: .8em; right: .8em; bottom: .2em;
