@@ -332,6 +332,21 @@ body.cardinal-skin {
    solid panel matching the dark header so the page can't show through.
    ------------------------------------------------------------ */
 @media (max-width: 980px) {
+  /* Astra adds its own 20px padding around the mobile header, which stacks
+     with Cardinal's shared 24px grid padding and pushes both controls too
+     far inward. Keep a single mobile gutter so the logo, utility links,
+     hero copy, and menu trigger share the same left/right alignment. */
+  .cardinal-skin .ast-mobile-header-wrap .ast-primary-header-bar {
+    /* Astra's generated responsive CSS is emitted after the child theme. */
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .cardinal-skin .ast-mobile-header-wrap .ast-builder-grid-row {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
   /* The desktop menu is display:none down here, so it's safe to style
      .main-header-menu generically — this catches Astra's mobile menu in
      every wrapper it can appear in (builder-menu-mobile, header-content
